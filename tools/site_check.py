@@ -5,7 +5,7 @@
 - --local：貼進後台之前用，只查本機 body_final.html，不連網。
 輸出：<專案資料夾>/前台檢查報告.md（--local 寫 本機檢查報告.md）。有 FAIL 結束碼 1，沒有回 0。
 查什麼（對應專案 CLAUDE.md「完成定義」）：
-- 第 0 層（本機，貼之前）：body_final.html 沒有結尾 .md 的 douzo.gitbook.io 連結（決定紀錄「本批決定」第 4 點；去掉 .md 的 GitBook 網址照第 7 點保留，不算）。
+- 第 0 層（本機，貼之前；不加 --local 也會跑）：body_final.html 要存在（缺檔 FAIL，舊版只 WARN），而且沒有結尾 .md 的 douzo.gitbook.io 連結（決定紀錄「本批決定」第 4 點；去掉 .md 的 GitBook 網址照第 7 點保留，不算）。
 - 第 1 層（後台存的值，讀公開 API /api/articles/<slug>）：文章存在、分類、標題、摘要、SEO 標題與描述（有填；超過 60／160 字 FAIL；含破折號 WARN）、後台內文也沒有 .md 的 GitBook 連結、
   封面（不是預設圖、抓得到）、Alt、只有繁中有內文、內文的小標／清單／連結／圖片數量和圖片網址跟 body_final.html 一致。
 - 第 2 層（發布後）：前台網址 200、<title>／description 是不是全站通用版、robots 有沒有 noindex；
@@ -15,6 +15,7 @@
 import csv, html, json, re, sys, time
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 import requests
 
 SITE = "https://douzo01.com"
@@ -38,9 +39,17 @@ def parse(h):
     c = Counter(); c.feed(h or ""); return c
 
 
-GITBOOK_MD = re.compile(r"douzo\.gitbook\.io/[^\s\"'<>#?]*\.md(?:[#?]|$)", re.I)
 def gitbook_md(links):
-    return [u for u in links if GITBOOK_MD.search(u)]
+    """主機是 douzo.gitbook.io、路徑結尾 .md 的連結（大小寫、前後空白、:443 都算；去掉 .md 的不算）。"""
+    bad = []
+    for u in links:
+        try:
+            p = urlsplit(u.strip())
+            if (p.hostname or "").lower() == "douzo.gitbook.io" and p.path.lower().endswith(".md"):
+                bad.append(u)
+        except ValueError:
+            continue
+    return bad
 
 
 def local_check(proj, slug, add):
@@ -144,8 +153,7 @@ def check(row, proj, live, local_only=False):
         add("FAIL" if miss else "OK", 1, "內文圖片網址", f"少 {len(miss)} 張：{miss[0]}" if miss else f"{len(want.imgs)} 張")
         lmiss = [u for u in want.links if u not in got.links]
         add("FAIL" if lmiss else "OK", 1, "內文連結網址", f"少 {len(lmiss)} 條：{lmiss[0]}" if lmiss else f"{len(want.links)} 條")
-    else:
-        add("WARN", 1, "內文結構", "本機沒有 body_final.html，無法比對")
+    # 本機沒有 body_final.html：第 0 層已判 FAIL，這裡不重複報
     # ---- 第 2 層 ----
     if not pub:
         add("FAIL" if live else "SKIP", 2, "已發布", "還沒發布" + ("" if live else "，第 2 層略過"))
@@ -198,9 +206,15 @@ def main():
             if r["範圍"] == "搬" and (not only or r["slug"] in only)]
     if only - {r["slug"] for r in rows}:
         sys.exit(f"文章清單.csv 找不到：{', '.join(sorted(only - {r['slug'] for r in rows}))}")
-    lines = [f"# 前台檢查報告（{time.strftime('%Y-%m-%d %H:%M')}{'，--live' if live else ''}{'，--local 只查本機' if local_only else ''}）", "",
-             "只讀前台和公開 API。FAIL 要處理；WARN 要人看一眼；SKIP 是還沒到那一層。", "",
-             "| 文章 | 發布 | 第 1 層 | 第 2 層 |", "|---|---|---|---|"]
+    now = time.strftime('%Y-%m-%d %H:%M')
+    if local_only:
+        lines = [f"# 本機檢查報告（{now}，--local）", "",
+                 "只查本機 body_final.html（第 0 層），沒連網、沒查後台和前台。FAIL 要處理。", "",
+                 "| 文章 | 第 0 層（本機） |", "|---|---|"]
+    else:
+        lines = [f"# 前台檢查報告（{now}{'，--live' if live else ''}）", "",
+                 "只讀前台和公開 API。FAIL 要處理；WARN 要人看一眼；SKIP 是還沒到那一層。第 0 層（本機）算在第 1 層欄。", "",
+                 "| 文章 | 發布 | 第 1 層 | 第 2 層 |", "|---|---|---|---|"]
     detail, total_fail = [], 0
     for r in rows:
         res, pub = check(r, proj, live, local_only)
@@ -208,14 +222,19 @@ def main():
         f1 = sum(1 for x in res if x[0] in (0, 1) and x[1] == "FAIL"); f2 = sum(1 for x in res if x[0] == 2 and x[1] == "FAIL")
         w = sum(1 for x in res if x[1] == "WARN")
         total_fail += f1 + f2
-        cell = lambda f, layer: ("❌ " + str(f) if f else ("略過" if (local_only and layer == 2) or any(x[0] == layer and x[1] == "SKIP" for x in res) else "✅"))
-        lines.append(f"| {r['slug']} | {'是' if pub else '否'} | {cell(f1, 1)} | {cell(f2, 2)}{f'（WARN {w}）' if w else ''} |")
+        cell = lambda f, layer: ("❌ " + str(f) if f else ("略過" if any(x[0] == layer and x[1] == "SKIP" for x in res) else "✅"))
+        if local_only:
+            lines.append(f"| {r['slug']} | {cell(f1, 0)} |")
+        else:
+            lines.append(f"| {r['slug']} | {'是' if pub else '否'} | {cell(f1, 1)} | {cell(f2, 2)}{f'（WARN {w}）' if w else ''} |")
         detail.append(f"## {r['slug']}")
         detail += [f"- {'❌' if lv == 'FAIL' else '⚠️' if lv == 'WARN' else '⏭' if lv == 'SKIP' else '✅'} 第{ly}層 {item}：{msg}" for ly, lv, item, msg in res]
         detail.append("")
         print(r["slug"], "FAIL", f1 + f2, "WARN", w)
-    lines += ["", f"FAIL 合計 {total_fail}", "",
-              "要人看（機器查不到）：手機寬 390 看表格圖不用左右滑；/guide 列表卡片有封面；分類按鈕點進去找得到這篇。", ""] + detail
+    lines += ["", f"FAIL 合計 {total_fail}", ""]
+    if not local_only:
+        lines += ["要人看（機器查不到）：手機寬 390 看表格圖不用左右滑；/guide 列表卡片有封面；分類按鈕點進去找得到這篇。", ""]
+    lines += detail
     rep = proj / ("本機檢查報告.md" if local_only else "前台檢查報告.md")  # --local 不蓋掉前台報告
     rep.write_text("\n".join(lines), encoding="utf-8")
     print(f"報告：{rep}｜FAIL 合計 {total_fail}")
