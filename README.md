@@ -33,10 +33,10 @@ DOUZO 官網指南文章（douzo01.com/guide）的內文圖片和表格圖。官
 2. 上傳並產生內文：
    `python -I -X utf8 tools/img_hosting.py <專案>/articles/<文章slug>`
    它會：把圖複製到 `分類/文章/`、commit、push、更新 `圖片對照表.csv`、用沒登入的連線確認每張都抓得到，最後產生 `<專案>/articles/<文章slug>/body_final.html`。結尾印「失敗 0」、結束碼 0 才算成功。
-3. 把 `body_final.html` 整段貼進後台那篇的「繁體中文」內容分頁，存檔。
+3. 貼之前先跑 `python -I -X utf8 tools/site_check.py <專案> <文章slug> --local`（只查本機 `body_final.html`：檔案在、沒有結尾 `.md` 的 GitBook 連結；報告寫到 `<專案>/本機檢查報告.md`），過了再把 `body_final.html` 整段貼進後台那篇的「繁體中文」內容分頁，存檔。
 4. 驗收（存草稿後、發布後、整批上線後各跑一次）：
    `python -I -X utf8 tools/site_check.py <專案> [<文章slug> ...] [--live]`
-   只讀前台和公開 API `/api/articles/<slug>`，報告寫到 `<專案>/前台檢查報告.md`，有 FAIL 結束碼 1。草稿只查後台存的值；發布後加查前台標題、描述、robots、每張圖、每條連結。`--live` 把還沒發布也算 FAIL。
+   只讀前台和公開 API `/api/articles/<slug>`，報告寫到 `<專案>/前台檢查報告.md`，有 FAIL 結束碼 1。草稿只查後台存的值（SEO 標題超過 60、Meta 超過 160 算 FAIL）；發布後加查前台標題、描述、robots、每張圖、每條連結。`--live` 把還沒發布也算 FAIL。
 
 ## 換一張圖
 1. 改本機正本（內文圖換 `images\NN.webp`；表格圖重跑步驟 1）。
