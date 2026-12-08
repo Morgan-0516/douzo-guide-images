@@ -1,10 +1,12 @@
 """官網指南文章驗收：只讀前台和公開 API，只出報表，不改任何東西。
-用法：python -I -X utf8 tools/site_check.py <專案資料夾> [<slug> ...] [--live]
+用法：python -I -X utf8 tools/site_check.py <專案資料夾> [<slug> ...] [--live | --local]
 - 不給 slug：檢查 文章清單.csv 裡範圍是「搬」的全部文章。
 - --live：把「還沒發布」也算 FAIL（整批上線後用）。不加時，草稿只查第 1 層，第 2 層標「未發布，略過」。
-輸出：<專案資料夾>/前台檢查報告.md。有 FAIL 結束碼 1，沒有回 0。
+- --local：貼進後台之前用，只查本機 body_final.html，不連網。
+輸出：<專案資料夾>/前台檢查報告.md（--local 寫 本機檢查報告.md）。有 FAIL 結束碼 1，沒有回 0。
 查什麼（對應專案 CLAUDE.md「完成定義」）：
-- 第 1 層（後台存的值，讀公開 API /api/articles/<slug>）：文章存在、分類、標題、摘要、SEO 標題與描述（有填、長度、不含破折號）、
+- 第 0 層（本機，貼之前）：body_final.html 沒有結尾 .md 的 douzo.gitbook.io 連結（決定紀錄「本批決定」第 4 點；去掉 .md 的 GitBook 網址照第 7 點保留，不算）。
+- 第 1 層（後台存的值，讀公開 API /api/articles/<slug>）：文章存在、分類、標題、摘要、SEO 標題與描述（有填；超過 60／160 字 FAIL；含破折號 WARN）、後台內文也沒有 .md 的 GitBook 連結、
   封面（不是預設圖、抓得到）、Alt、只有繁中有內文、內文的小標／清單／連結／圖片數量和圖片網址跟 body_final.html 一致。
 - 第 2 層（發布後）：前台網址 200、<title>／description 是不是全站通用版、robots 有沒有 noindex；
   內文每張圖 200 且是圖片；每條連結最後狀態 < 400，連到 /guide/ 的那篇要已發布。
@@ -34,6 +36,21 @@ class Counter(HTMLParser):
 
 def parse(h):
     c = Counter(); c.feed(h or ""); return c
+
+
+GITBOOK_MD = re.compile(r"douzo\.gitbook\.io/[^\s\"'<>#?]*\.md(?:[#?]|$)", re.I)
+def gitbook_md(links):
+    return [u for u in links if GITBOOK_MD.search(u)]
+
+
+def local_check(proj, slug, add):
+    """第 0 層：只看本機 body_final.html，貼進後台前就能擋。"""
+    local = proj / "articles" / slug / "body_final.html"
+    if not local.exists():
+        add("FAIL", 0, "本機 body_final.html", "找不到")
+        return
+    bad = gitbook_md(parse(local.read_text(encoding="utf-8")).links)
+    add("FAIL" if bad else "OK", 0, "GitBook .md 連結（本機）", f"{len(bad)} 條：{bad[0]}" if bad else "0 條")
 
 
 def get(url, **kw):
@@ -78,10 +95,13 @@ def check_url(url, want_image=False):
     return res
 
 
-def check(row, proj, live):
+def check(row, proj, live, local_only=False):
     slug, cat = row["slug"], row["官網分類Slug(建議)"]
     out = []  # (層, 等級, 項目, 說明)
     add = lambda lvl, layer, item, msg="": out.append((layer, lvl, item, msg))
+    local_check(proj, slug, add)
+    if local_only:
+        return out, False
     c = api(slug)
     if not c:
         add("FAIL", 1, "後台有這篇", "公開 API 查不到，還沒建或 slug 不同")
@@ -96,8 +116,10 @@ def check(row, proj, live):
     add("OK" if d.strip() else "FAIL", 1, "摘要", d[:40] or "空")
     st = (c.get("seo_title") or {}).get("zh_TW") or ""
     sd = (c.get("seo_description") or {}).get("zh_TW") or ""
-    add("FAIL" if not st else ("WARN" if len(st) > 60 or DASH.search(st) else "OK"), 1, "SEO 標題", f"{len(st)} 字 {st}")
-    add("FAIL" if not sd else ("WARN" if len(sd) > 160 or DASH.search(sd) else "OK"), 1, "Meta Description", f"{len(sd)} 字")
+    # 後台上限：標題 60、Meta 160（決定紀錄「本批決定」第 13 點）；超過算 FAIL，破折號只 WARN
+    seo = lambda v, cap: "FAIL" if not v or len(v) > cap else ("WARN" if DASH.search(v) else "OK")
+    add(seo(st, 60), 1, "SEO 標題", f"{len(st)} 字（上限 60） {st}")
+    add(seo(sd, 160), 1, "Meta Description", f"{len(sd)} 字（上限 160）")
     img = c.get("img") or ""
     if not img or "default" in img:
         add("FAIL", 1, "封面", img or "空")
@@ -112,6 +134,8 @@ def check(row, proj, live):
     body = (c.get("content") or {}).get("zh_TW") or ""
     local = proj / "articles" / slug / "body_final.html"
     got = parse(body)
+    bad = gitbook_md(got.links)
+    add("FAIL" if bad else "OK", 1, "GitBook .md 連結（後台）", f"{len(bad)} 條：{bad[0]}" if bad else "0 條")
     if local.exists():
         want = parse(local.read_text(encoding="utf-8"))
         diff = [f"{k} {got.n[k]}/{want.n[k]}" for k in want.n if got.n[k] != want.n[k]]
@@ -166,21 +190,25 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if not args: sys.exit(__doc__)
     live = "--live" in sys.argv
+    local_only = "--local" in sys.argv
+    unknown = [a for a in sys.argv[1:] if a.startswith("--") and a not in ("--live", "--local")]
+    if unknown or (live and local_only): sys.exit(f"參數不對：{' '.join(unknown) or '--live 和 --local 不能一起用'}\n{__doc__}")
     proj = Path(args[0]); only = set(args[1:])
     rows = [r for r in csv.DictReader(open(proj / "文章清單.csv", encoding="utf-8-sig"))
             if r["範圍"] == "搬" and (not only or r["slug"] in only)]
     if only - {r["slug"] for r in rows}:
         sys.exit(f"文章清單.csv 找不到：{', '.join(sorted(only - {r['slug'] for r in rows}))}")
-    lines = [f"# 前台檢查報告（{time.strftime('%Y-%m-%d %H:%M')}{'，--live' if live else ''}）", "",
+    lines = [f"# 前台檢查報告（{time.strftime('%Y-%m-%d %H:%M')}{'，--live' if live else ''}{'，--local 只查本機' if local_only else ''}）", "",
              "只讀前台和公開 API。FAIL 要處理；WARN 要人看一眼；SKIP 是還沒到那一層。", "",
              "| 文章 | 發布 | 第 1 層 | 第 2 層 |", "|---|---|---|---|"]
     detail, total_fail = [], 0
     for r in rows:
-        res, pub = check(r, proj, live)
-        f1 = sum(1 for x in res if x[0] == 1 and x[1] == "FAIL"); f2 = sum(1 for x in res if x[0] == 2 and x[1] == "FAIL")
+        res, pub = check(r, proj, live, local_only)
+        # 第 0 層（本機）算進第 1 層那欄
+        f1 = sum(1 for x in res if x[0] in (0, 1) and x[1] == "FAIL"); f2 = sum(1 for x in res if x[0] == 2 and x[1] == "FAIL")
         w = sum(1 for x in res if x[1] == "WARN")
         total_fail += f1 + f2
-        cell = lambda f, layer: ("❌ " + str(f) if f else ("略過" if any(x[0] == layer and x[1] == "SKIP" for x in res) else "✅"))
+        cell = lambda f, layer: ("❌ " + str(f) if f else ("略過" if (local_only and layer == 2) or any(x[0] == layer and x[1] == "SKIP" for x in res) else "✅"))
         lines.append(f"| {r['slug']} | {'是' if pub else '否'} | {cell(f1, 1)} | {cell(f2, 2)}{f'（WARN {w}）' if w else ''} |")
         detail.append(f"## {r['slug']}")
         detail += [f"- {'❌' if lv == 'FAIL' else '⚠️' if lv == 'WARN' else '⏭' if lv == 'SKIP' else '✅'} 第{ly}層 {item}：{msg}" for ly, lv, item, msg in res]
@@ -188,7 +216,7 @@ def main():
         print(r["slug"], "FAIL", f1 + f2, "WARN", w)
     lines += ["", f"FAIL 合計 {total_fail}", "",
               "要人看（機器查不到）：手機寬 390 看表格圖不用左右滑；/guide 列表卡片有封面；分類按鈕點進去找得到這篇。", ""] + detail
-    rep = proj / "前台檢查報告.md"
+    rep = proj / ("本機檢查報告.md" if local_only else "前台檢查報告.md")  # --local 不蓋掉前台報告
     rep.write_text("\n".join(lines), encoding="utf-8")
     print(f"報告：{rep}｜FAIL 合計 {total_fail}")
     sys.exit(1 if total_fail else 0)
