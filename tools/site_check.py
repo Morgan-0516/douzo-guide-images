@@ -10,7 +10,7 @@
   封面（不是預設圖、抓得到）、Alt、只有繁中有內文、內文的小標／清單／連結／圖片數量和圖片網址跟 body_final.html 一致。
 - 第 2 層（發布後）：前台網址 200、<title>／description 是不是全站通用版、robots 有沒有 noindex；
   內文每張圖 200 且是圖片；每條連結最後狀態 < 400，連到 /guide/ 的那篇要已發布。
-- 機器查不到、要人看的：手機寬 390 看表格圖、列表卡片和分類頁。報表最後列出來。
+- 機器查不到、要人看的：手機寬 390 看表格圖、列表卡片和分類頁。報表最後列出來（--local 不列）。
 """
 import csv, html, json, re, sys, time
 from html.parser import HTMLParser
