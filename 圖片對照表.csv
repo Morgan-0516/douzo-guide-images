@@ -124,12 +124,15 @@ indicators,sarsx,img02.webp,內文圖,看懂一筆訊號,SARSX 在 ETH 4 小時�
 indicators,sarsx,img03.webp,內文圖,開通方式,在會員中心「TradingView 指標」填入 TradingView 使用者名稱，達到會員等級就自動開通,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@25991af/indicators/sarsx/img03.webp
 indicators,sarsx,img04.webp,內文圖,開通方式,第七章的多空指標課,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@25991af/indicators/sarsx/img04.webp
 indicators,sarsx,table1.webp,表格圖,為什麼訊號這麼少,為什麼訊號這麼少,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@a6e13a3/indicators/sarsx/table1.webp
-indicators,three-wicks,img01.webp,內文圖,,,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@74e9102/indicators/three-wicks/img01.webp
-indicators,three-wicks,img02.webp,內文圖,,,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@74e9102/indicators/three-wicks/img02.webp
-indicators,three-wicks,img03.webp,內文圖,,,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@74e9102/indicators/three-wicks/img03.webp
-indicators,three-wicks,img04.webp,內文圖,,,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@74e9102/indicators/three-wicks/img04.webp
-indicators,three-wicks,img05.webp,內文圖,,,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@74e9102/indicators/three-wicks/img05.webp
-indicators,three-wicks,img06.webp,內文圖,,,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@74e9102/indicators/three-wicks/img06.webp
+indicators,three-wicks,img01.webp,內文圖,開頭,一組三針從針 1 到出場的順序,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@c9caa74/indicators/three-wicks/img01.webp
+indicators,three-wicks,img02.webp,內文圖,設定維持預設,Pro 的輸入設定：勾好要看的方向，其他維持預設,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@c9caa74/indicators/three-wicks/img02.webp
+indicators,three-wicks,img03.webp,內文圖,看懂圖上的標示,DOGE 15 分鐘：1、2 已經標出來，正在等第三針,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@c9caa74/indicators/three-wicks/img03.webp
+indicators,three-wicks,img04.webp,內文圖,固定止盈：15 分鐘、1 小時、4 小時,"ETH 15 分鐘做空：2,045 進場，打到止盈線出場",https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@c9caa74/indicators/three-wicks/img04.webp
+indicators,three-wicks,img05.webp,內文圖,移動止損：2 小時,2 小時價格走到 +3R 後，止損才開始往上移，圖上價位只是舉例,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@c9caa74/indicators/three-wicks/img05.webp
+indicators,three-wicks,img06.webp,內文圖,統計表（Pro）,持倉中看最新訊號的止損欄，表上數字只是舉例,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@c9caa74/indicators/three-wicks/img06.webp
+indicators,three-wicks,table1.webp,表格圖,Lite 和 Pro 差在哪？,Lite 和 Pro 差在哪,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@c9caa74/indicators/three-wicks/table1.webp
+indicators,three-wicks,table2.webp,表格圖,出場怎麼看,出場怎麼看,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@c9caa74/indicators/three-wicks/table2.webp
+indicators,three-wicks,table3.webp,表格圖,統計表（Pro）,15 分趨勢和 2 時 EMA200 的對照,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@c9caa74/indicators/three-wicks/table3.webp
 indicators,tradingview-guide,img01.webp,內文圖,電腦版：,手機版在選單右上角、電腦版點左上角頭像，都看得到 TradingView ID,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@7dd44a8/indicators/tradingview-guide/img01.webp
 indicators,tradingview-guide,img02.webp,內文圖,步驟二：標的搜尋與自選清單,在左上角搜尋代號，從結果挑跟下單交易所一樣的報價,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@7dd44a8/indicators/tradingview-guide/img02.webp
 indicators,tradingview-guide,img03.webp,內文圖,步驟三：繪圖工具只先會這 3 種,同一張 ETH 圖上的趨勢線、水平線和支撐區間,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@7dd44a8/indicators/tradingview-guide/img03.webp
