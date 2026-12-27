@@ -1,4 +1,15 @@
 ﻿分類,文章,檔名,類型,位置,圖說,網址
+articles,bingx-strategy-tracking,img01.webp,內文圖,接受帶單員的邀請,確認名稱後接受邀請，電腦的按鈕是「接受跟單邀請」,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@871417a/articles/bingx-strategy-tracking/img01.webp
+articles,bingx-strategy-tracking,img02.webp,內文圖,選擇定比並填入金額,選「定比跟單」，輸入「跟單總投資」,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@871417a/articles/bingx-strategy-tracking/img02.webp
+articles,bingx-strategy-tracking,img03.webp,內文圖,略過帶單帳戶現有的倉位（第一次設定時）,選「不複製帶單員倉位」,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@871417a/articles/bingx-strategy-tracking/img03.webp
+articles,bingx-strategy-tracking,img04.webp,內文圖,確認滑點、保證金和槓桿,將預設的 1% 改為 0.5%,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@871417a/articles/bingx-strategy-tracking/img04.webp
+articles,bingx-strategy-tracking,img05.webp,內文圖,確認滑點、保證金和槓桿,關閉「跟隨追加逐倉保證金」,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@871417a/articles/bingx-strategy-tracking/img05.webp
+articles,bingx-strategy-tracking,img06.webp,內文圖,確認滑點、保證金和槓桿,槓桿和交易對與帶單員一致,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@871417a/articles/bingx-strategy-tracking/img06.webp
+articles,bitget-strategy-tracking,img01.webp,內文圖,打開連結並通過驗證,確認名稱後按「跟單」,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@871417a/articles/bitget-strategy-tracking/img01.webp
+articles,bitget-strategy-tracking,img02.webp,內文圖,打開連結並通過驗證,輸入私域密碼,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@871417a/articles/bitget-strategy-tracking/img02.webp
+articles,bitget-strategy-tracking,img03.webp,內文圖,填寫投入金額,選「固定比例」，輸入「跟單金額」,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@871417a/articles/bitget-strategy-tracking/img03.webp
+articles,bitget-strategy-tracking,img04.webp,內文圖,確認其他設定,「高級設定」維持預設,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@871417a/articles/bitget-strategy-tracking/img04.webp
+articles,bitget-strategy-tracking,img05.webp,內文圖,送出設定（第一次設定時取消複製倉位）,取消「跟單全部倉位」，勾選協議後送出,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@871417a/articles/bitget-strategy-tracking/img05.webp
 articles,crypto-tiering,img01.webp,內文圖,,,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@ad54d3e/articles/crypto-tiering/img01.webp
 articles,crypto-tiering,img02.webp,內文圖,,,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@ad54d3e/articles/crypto-tiering/img02.webp
 articles,crypto-tiering,img03.webp,內文圖,,,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@ad54d3e/articles/crypto-tiering/img03.webp
@@ -23,6 +34,10 @@ articles,microstrategy-risk,img07.webp,內文圖,,,https://cdn.jsdelivr.net/gh/M
 articles,microstrategy-risk,img08.webp,內文圖,,,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@3c05127/articles/microstrategy-risk/img08.webp
 articles,microstrategy-risk,img09.webp,內文圖,,,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@3c05127/articles/microstrategy-risk/img09.webp
 articles,microstrategy-risk,img10.webp,內文圖,,,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@3c05127/articles/microstrategy-risk/img10.webp
+articles,okx-strategy-tracking,img01.webp,內文圖,打開設定畫面,確認名稱後按「立即跟單」,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@871417a/articles/okx-strategy-tracking/img01.webp
+articles,okx-strategy-tracking,img02.webp,內文圖,打開設定畫面,輸入邀請碼,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@871417a/articles/okx-strategy-tracking/img02.webp
+articles,okx-strategy-tracking,img03.webp,內文圖,填寫投資額（第一次設定時取消複製倉位）,輸入「投資額」，取消「立即市價複製倉位」,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@871417a/articles/okx-strategy-tracking/img03.webp
+articles,okx-strategy-tracking,img04.webp,內文圖,勾選條款並送出,勾選服務條款後送出,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@871417a/articles/okx-strategy-tracking/img04.webp
 articles,pokemon-cross-border,img01.webp,內文圖,,,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@5fa03c1/articles/pokemon-cross-border/img01.webp
 articles,pokemon-cross-border,img02.webp,內文圖,,,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@5fa03c1/articles/pokemon-cross-border/img02.webp
 articles,pokemon-cross-border,img03.webp,內文圖,,,https://cdn.jsdelivr.net/gh/Morgan-0516/douzo-guide-images@5fa03c1/articles/pokemon-cross-border/img03.webp
